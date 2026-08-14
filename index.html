@@ -1,79 +1,699 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Semester III — 30-Day Theory Tracker</title>
+  <title>Custom Study Routine & Goal Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css">
+  <!-- Google Identity Services (No Firebase Needed) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Google AdSense Tag (Add your Publisher ID here when approved) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_ID" crossorigin="anonymous"></script> -->
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111726;
+      --card-sub: #171f33;
+      --border: #232d45;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --danger: #ef4444;
+      --success: #10b981;
+      --header-bg: rgba(17, 23, 38, 0.85);
+    }
+
+    body.light-mode {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-sub: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --header-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header */
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.85rem 1.5rem;
+    }
+
+    .header-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .title-group h1 { font-size: 1.25rem; font-weight: 800; }
+    .title-group p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+618561263827-997pptqmju0vlakf5udatj3ngk83bq3m.apps.googleusercontent.com
+    /* User Profile & Auth */
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--card-sub);
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+    }
+
+    .user-profile {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .user-profile img { width: 28px; height: 28px; border-radius: 50%; }
+    .user-profile span { font-size: 0.8rem; font-weight: 600; }
+
+    .btn-sm {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+    }
+
+    .theme-toggle-btn {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 50%;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Container */
+    .main-layout {
+      max-width: 1300px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.5rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Sidebar - Days Manager */
+    .sidebar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      height: fit-content;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .day-tab {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+
+    .day-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-add-day {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.6rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .backup-actions {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-ghost {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      flex: 1;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Content Area */
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .banner {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* Add Topic Form */
+    .add-topic-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 0.75rem;
+    }
+
+    input, select {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Topic List */
+    .topics-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .topic-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: all 0.15s ease;
+    }
+
+    .topic-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex: 1;
+    }
+
+    .topic-checkbox {
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .topic-text {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .topic-item.done .topic-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .topic-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge-subject {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      font-weight: 700;
+    }
+
+    .badge-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      font-weight: 700;
+    }
+
+    .action-icons button {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .action-icons button:hover { color: var(--danger); }
+
+    /* Ad Placeholder Box */
+    .ad-slot-box {
+      background: var(--card-sub);
+      border: 1px dashed var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 850px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-  <header class="animate-fade-in">
+  <!-- Google GIS Init -->
+  <div id="g_id_onload"
+       data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+       data-context="signin"
+       data-ux_mode="popup"
+       data-callback="handleCredentialResponse"
+       data-auto_prompt="false">
+  </div>
+
+  <header>
     <div class="header-container">
       <div class="title-group">
-        <h1>Semester III — 30-Day Theory Tracker</h1>
+        <h1>Study & Routine Dashboard</h1>
+        <p>Custom Day-by-Day Goals & Planner</p>
       </div>
-      <div class="header-actions">
-        <div class="overall-stats">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Progress</span>
-          <div class="progress-bar-wrap">
-            <div id="overallProgress" class="progress-bar-fill"></div>
+
+      <div class="header-controls">
+        <!-- Auth Box -->
+        <div class="auth-box">
+          <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="outline" data-size="small" id="googleBtn"></div>
+          <div class="user-profile" id="userProfile">
+            <img id="userAvatar" src="" alt="Profile">
+            <span id="userName">User</span>
+            <button class="btn-sm" onclick="handleLogout()">Logout</button>
           </div>
-          <span id="progressText" class="progress-text">0%</span>
         </div>
-        <button id="themeToggleBtn" class="nav-btn" onclick="toggleTheme()">☀️ Light Mode</button>
+
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">
+          <span id="themeIcon">☀️</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="dashboard-container">
+  <main class="main-layout">
+    <!-- Sidebar: Days List -->
     <aside class="sidebar">
-      
-      <!-- Live Clock Widget -->
-      <div class="sidebar-widget animate-slide-up" style="animation-delay: 0.1s;">
-        <h3>Current Time</h3>
-        <div class="clock-display" id="clockDisplay">00:00:00 AM</div>
-        <div class="date-display" id="dateDisplay">Loading...</div>
+      <div class="sidebar-header">
+        <h2 style="font-size: 1rem; font-weight: 700;">Days</h2>
+        <span id="totalStats" style="font-size: 0.75rem; color: var(--text-muted); font-family: 'JetBrains Mono';">0 Topics</span>
       </div>
 
-      <!-- Timeline -->
-      <div class="timeline-section animate-slide-up" style="animation-delay: 0.2s;">
-        <div class="sidebar-header">
-          <h2>Timeline</h2>
-          <span id="completedDaysBadge" class="days-badge">0/30 Days</span>
-        </div>
-        <div class="week-filters">
-          <button class="week-filter-btn active" onclick="filterWeek('all', this)">All</button>
-          <button class="week-filter-btn" onclick="filterWeek(1, this)">W1</button>
-          <button class="week-filter-btn" onclick="filterWeek(2, this)">W2</button>
-          <button class="week-filter-btn" onclick="filterWeek(3, this)">W3</button>
-          <button class="week-filter-btn" onclick="filterWeek(4, this)">W4</button>
-        </div>
-        <div class="days-grid" id="daysGrid"></div>
+      <button class="btn-add-day" onclick="addNewDay()">+ Add New Day</button>
+      <div class="days-list" id="daysList"></div>
+
+      <!-- Backup / Export -->
+      <div class="backup-actions">
+        <button class="btn-ghost" onclick="exportData()">⬇ Export JSON</button>
+        <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+        <input type="file" id="importFile" style="display:none" onchange="importData(event)">
       </div>
     </aside>
 
-    <section class="main-content">
-      <div class="day-banner animate-slide-up">
-        <div class="day-info">
-          <h2 id="currentDayTitle">Day 1</h2>
-          <p id="currentDaySubtitle">Week 1 — Foundation</p>
+    <!-- Main Workspace -->
+    <section class="content-area">
+      <!-- Day Banner -->
+      <div class="banner">
+        <div>
+          <h2 id="activeDayTitle" style="font-size: 1.35rem; font-weight: 800;">Day 1</h2>
+          <p id="activeDayProgress" style="font-size: 0.825rem; color: var(--text-muted);">0 of 0 completed</p>
         </div>
-        <div class="banner-actions">
-          <button id="prevBtn" class="nav-btn" onclick="navigateDay(-1)">← Prev</button>
-          <button id="nextBtn" class="nav-btn" onclick="navigateDay(1)">Next →</button>
-        </div>
+        <button class="btn-sm" style="color: var(--danger);" onclick="deleteCurrentDay()">Delete This Day</button>
       </div>
 
-      <!-- Modules (Subject Cards) render here dynamically -->
-      <div class="modules-grid" id="modulesContainer"></div>
+      <!-- Add Topic Form -->
+      <div class="add-topic-card">
+        <form id="topicForm" onsubmit="handleCreateTopic(event)" class="form-row">
+          <input type="text" id="topicInput" placeholder="Topic name (e.g. Binary Search)" required>
+          <input type="text" id="subjectInput" placeholder="Subject / Tag (e.g. DSA)" required>
+          <input type="number" id="timeInput" placeholder="Minutes (e.g. 45)" min="5" max="300" required>
+          <button type="submit" class="btn-submit">+ Add Goal</button>
+        </form>
+      </div>
+
+      <!-- Topics List -->
+      <div class="topics-container" id="topicsContainer"></div>
+
+      <!-- Optional AdSense Slot Placeholder -->
+      <div class="ad-slot-box">
+        Advertisement Space (Google Auto Ads will inject here)
+      </div>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script>
+    // --- STATE MANAGEMENT ---
+    let currentUser = { id: 'guest', name: 'Guest' };
+    let currentDayId = 1;
+    let appData = {
+      days: [
+        {
+          id: 1,
+          name: "Day 1",
+          topics: [
+            { id: 1, title: "Linear & Binary Search", subject: "DSA", time: 60, done: false },
+            { id: 2, title: "Stored Program Computer", subject: "CO", time: 45, done: false }
+          ]
+        }
+      ]
+    };
+
+    // --- GOOGLE SIGN-IN HANDLERS ---
+    function parseJwt(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+      return JSON.parse(jsonPayload);
+    }
+
+    function handleCredentialResponse(response) {
+      const payload = parseJwt(response.credential);
+      currentUser = {
+        id: payload.sub,
+        name: payload.given_name || payload.name,
+        email: payload.email,
+        picture: payload.picture
+      };
+
+      // Update UI
+      document.getElementById('googleBtn').style.display = 'none';
+      const userProfile = document.getElementById('userProfile');
+      userProfile.style.display = 'flex';
+      document.getElementById('userName').innerText = currentUser.name;
+      document.getElementById('userAvatar').src = currentUser.picture;
+
+      // Load user data
+      loadUserData();
+    }
+
+    function handleLogout() {
+      currentUser = { id: 'guest', name: 'Guest' };
+      document.getElementById('googleBtn').style.display = 'block';
+      document.getElementById('userProfile').style.display = 'none';
+      loadUserData();
+    }
+
+    // --- STORAGE LOGIC ---
+    function getStorageKey() {
+      return `study_data_${currentUser.id}`;
+    }
+
+    function saveUserData() {
+      localStorage.setItem(getStorageKey(), JSON.stringify(appData));
+      render();
+    }
+
+    function loadUserData() {
+      const saved = localStorage.getItem(getStorageKey());
+      if (saved) {
+        appData = JSON.parse(saved);
+        currentDayId = appData.days[0]?.id || 1;
+      } else {
+        // Default starter template for new accounts
+        appData = {
+          days: [{ id: 1, name: "Day 1", topics: [] }]
+        };
+        currentDayId = 1;
+      }
+      render();
+    }
+
+    // --- DASHBOARD ACTIONS ---
+    function addNewDay() {
+      const nextNum = appData.days.length > 0 ? Math.max(...appData.days.map(d => d.id)) + 1 : 1;
+      appData.days.push({
+        id: nextNum,
+        name: `Day ${nextNum}`,
+        topics: []
+      });
+      currentDayId = nextNum;
+      saveUserData();
+    }
+
+    function deleteCurrentDay() {
+      if (appData.days.length <= 1) {
+        alert("You must keep at least one day.");
+        return;
+      }
+      if (confirm("Are you sure you want to delete this day and all its topics?")) {
+        appData.days = appData.days.filter(d => d.id !== currentDayId);
+        currentDayId = appData.days[0].id;
+        saveUserData();
+      }
+    }
+
+    function handleCreateTopic(e) {
+      e.preventDefault();
+      const title = document.getElementById('topicInput').value.trim();
+      const subject = document.getElementById('subjectInput').value.trim();
+      const time = parseInt(document.getElementById('timeInput').value);
+
+      const day = appData.days.find(d => d.id === currentDayId);
+      if (day) {
+        day.topics.push({
+          id: Date.now(),
+          title,
+          subject,
+          time,
+          done: false
+        });
+        saveUserData();
+        document.getElementById('topicForm').reset();
+      }
+    }
+
+    function toggleTopicDone(topicId) {
+      const day = appData.days.find(d => d.id === currentDayId);
+      if (day) {
+        const topic = day.topics.find(t => t.id === topicId);
+        if (topic) {
+          topic.done = !topic.done;
+          saveUserData();
+        }
+      }
+    }
+
+    function deleteTopic(topicId) {
+      const day = appData.days.find(d => d.id === currentDayId);
+      if (day) {
+        day.topics = day.topics.filter(t => t.id !== topicId);
+        saveUserData();
+      }
+    }
+
+    // --- EXPORT & IMPORT ---
+    function exportData() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `study_routine_${currentUser.name.toLowerCase()}.json`;
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          appData = JSON.parse(e.target.result);
+          currentDayId = appData.days[0]?.id || 1;
+          saveUserData();
+        } catch (err) {
+          alert("Invalid JSON format.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- THEME ---
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      const isLight = document.body.classList.contains('light-mode');
+      localStorage.setItem('theme_pref', isLight ? 'light' : 'dark');
+      document.getElementById('themeIcon').innerText = isLight ? '🌙' : '☀️';
+    }
+
+    // --- RENDER ENGINE ---
+    function render() {
+      // 1. Render Days Sidebar
+      const daysContainer = document.getElementById('daysList');
+      daysContainer.innerHTML = '';
+      let totalTopicsCount = 0;
+
+      appData.days.forEach(day => {
+        totalTopicsCount += day.topics.length;
+        const btn = document.createElement('div');
+        btn.className = `day-tab ${day.id === currentDayId ? 'active' : ''}`;
+        btn.innerHTML = `
+          <span>${day.name}</span>
+          <span style="font-size: 0.75rem; opacity: 0.8;">${day.topics.filter(t => t.done).length}/${day.topics.length}</span>
+        `;
+        btn.onclick = () => { currentDayId = day.id; render(); };
+        daysContainer.appendChild(btn);
+      });
+
+      document.getElementById('totalStats').innerText = `${totalTopicsCount} Total Goals`;
+
+      // 2. Render Active Day Topics
+      const currentDay = appData.days.find(d => d.id === currentDayId) || appData.days[0];
+      if (!currentDay) return;
+
+      document.getElementById('activeDayTitle').innerText = currentDay.name;
+      const doneCount = currentDay.topics.filter(t => t.done).length;
+      document.getElementById('activeDayProgress').innerText = `${doneCount} of ${currentDay.topics.length} completed`;
+
+      const topicsContainer = document.getElementById('topicsContainer');
+      topicsContainer.innerHTML = '';
+
+      if (currentDay.topics.length === 0) {
+        topicsContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 2rem;">No topics added for this day yet. Use the form above to add one!</div>`;
+      } else {
+        currentDay.topics.forEach(topic => {
+          const item = document.createElement('div');
+          item.className = `topic-item ${topic.done ? 'done' : ''}`;
+          item.innerHTML = `
+            <div class="topic-left">
+              <input type="checkbox" class="topic-checkbox" ${topic.done ? 'checked' : ''} onchange="toggleTopicDone(${topic.id})">
+              <span class="topic-text">${topic.title}</span>
+            </div>
+            <div class="topic-meta">
+              <span class="badge-subject">${topic.subject}</span>
+              <span class="badge-time">${topic.time} min</span>
+              <div class="action-icons">
+                <button onclick="deleteTopic(${topic.id})" title="Delete Goal">✕</button>
+              </div>
+            </div>
+          `;
+          topicsContainer.appendChild(item);
+        });
+      }
+    }
+
+    // Init
+    window.onload = () => {
+      if (localStorage.getItem('theme_pref') === 'light') toggleTheme();
+      loadUserData();
+    };
+  </script>
 </body>
 </html>
